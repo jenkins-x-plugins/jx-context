@@ -147,7 +147,7 @@ func (o *ContextOptions) Run() error {
 		ctxName = pick
 	}
 	info := termcolor.ColorInfo
-	if ctxName != "" && (ctxName != config.CurrentContext || o.Shell) {
+	if ctxName != "" {
 		ctx := config.Contexts[ctxName]
 		if ctx == nil {
 			return fmt.Errorf("could not find Kubernetes context %s", ctxName)
@@ -173,6 +173,10 @@ func (o *ContextOptions) Run() error {
 			}
 		}
 		newConfig.CurrentContext = ctxName
+		// Copy context to current file if missing so that any subsequent calls to jx ns doesn't change parent file
+		if newConfig.Contexts[ctxName] == nil {
+			newConfig.Contexts[ctxName] = ctx
+		}
 		err = clientcmd.WriteToFile(*newConfig, po.GetDefaultFilename())
 		if err != nil {
 			return fmt.Errorf("failed to update the kube config %s", err)
